@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_ca_ach_gap_prep_and_analysis",
+  "source_file": "ca_ach_gap_sas_data_prep_and_analysis.sas",
+  "source_blob_sha": "f92dec58f2d07fdf50b3ff258d6613c0b7897f30",
+  "source_commit": "6eb7445f2719be297878cae223e55e4c8e550f04",
+  "notes": "Full data prep + three research-question analyses. Only the PROC HTTP/PROC IMPORT loader is replaced by inline datalines of real rows from five schools per year; every later step is unchanged."
+}

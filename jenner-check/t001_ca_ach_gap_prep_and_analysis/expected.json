@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-15T11:03:05.590865Z",
+  "_captured_run_id": "r_e105e66ba8cd4ce6a046f07932307d97",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.JB1_FINAL has 3 observations and 6 variables.",
+    "NOTE: The data set WORK.GRAD_DROP_MERGED_SORTED has 62 observations and 36 variables.",
+    "NOTE: The data set WORK.JB2_STEP14 has 14 observations and 4 variables.",
+    "NOTE: The data set WORK.JB3_FINAL has 30 observations and 3 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
