@@ -1,0 +1,17 @@
+Research Question: What are the top five counties that experienced the greatest increase in ratio of dropouts to enrol 1
+                                                                                  11:02 Tuesday, December 15, 2026
+Rationale: We can identify areas where dropouts have increased year over year and examine what can be done to retain stu
+
+                                                 2014-2015                     2015-2016      Change in
+                                                  Dropouts                      Dropouts       Dropouts
+                                  2014-2015         per         2015-2016         per            per
+                County           Enrollments    Enrollments    Enrollments    Enrollments    Enrollments
+
+                Lassen                   70         1.43%              67         0.00%       (  1.43%)
+                San Francisco            57        12.28%              56         7.14%       (  5.14%)
+                Tehama                   51         7.84%               .              .              .
+
+
+Here we see the five counties with the highest increase in dropout rate from the academic years ending in 2015 to 2016.
+The dropout rate for either year is calculated by dividing the total number of students who dropped out in a county by t
+   The change in dropout rate for each county is the dropout rate for 2015-2016 minus the dropout rate for 2014-2015.

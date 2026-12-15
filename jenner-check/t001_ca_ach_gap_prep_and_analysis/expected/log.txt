@@ -1,0 +1,1652 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          *******************************************************************************;
+5          **************** 80-character banner for column width reference ***************;
+6          * (set window width to banner width to calibrate line length to 80 characters *;
+7          *******************************************************************************;
+8
+9          *
+10         This file uses four merged data sets to address research questions regarding
+11         graduation and dropout rates for students at schools in California during the
+12         2014-2015 and 2015-2016 academic years.
+13         ;
+14
+15         *
+16         [Dataset 1 Name] grad1415
+17
+18         [Dataset Description] Graduates by Ethnicity and School, 2014-15
+19
+20         [Experimental Unit Description] Data for graduates of high schools in California
+21         in AY2014-2015 by ethnicity and school
+22
+23         [Number of Observations] 2490
+24
+25         [Number of Features] 15
+26
+27         [Data Source] http://dq.cde.ca.gov/dataquest/dlfile/dlfile.aspx?cLevel=School&cYear=2014-15&cCat=GradEth&cPage=filesgrad.asp,
+28         downloaded and then converted to xls format
+29
+30         [Data Dictionary] https://www.cde.ca.gov/ds/sd/sd/fsgrad09.asp
+31
+32         [Unique ID Schema] Column "CDS_CODE" uniquely identifies each school in
+33         California that produced graduates in 2015.
+34
+35         --
+36
+37         [Dataset 2 Name] grad1516
+38
+39         [Dataset Description] Graduates by Ethnicity and School, 2015-16
+40
+41         [Experimental Unit Description] Data for graduates of high schools in California
+42         in AY2015-2016 by ethnicity and school
+43
+44         [Number of Observations] 2521
+45
+46         [Number of Features] 15
+47
+48         [Data Source] http://dq.cde.ca.gov/dataquest/dlfile/dlfile.aspx?cLevel=School&cYear=2015-16&cCat=GradEth&cPage=filesgrad.asp,
+49         downloaded and then converted to xls format
+50
+51         [Data Dictionary] https://www.cde.ca.gov/ds/sd/sd/fsgrad09.asp
+52
+53         [Unique ID Schema] Column "CDS_CODE" uniquely identifies each school in
+54         California that produced graduates in 2016.
+55
+56         --
+57
+58         [Dataset 3 Name] dropouts1415
+59
+60         [Dataset Description] Dropouts by Race & Gender, 2014-2015
+61
+62         [Experimental Unit Description] Data for dropouts from junior high and high
+63         schools in California in AY2014-2015 by race, gender, and school
+64
+65         [Number of Observations] 58,875
+66
+67         [Number of Features] 20
+68
+69         [Data Source] http://dq.cde.ca.gov/dataquest/dlfile/dlfile.aspx?cLevel=School&cYear=2014-15&cCat=Dropouts&cPage=filesdropouts,
+70         downloaded and then converted to xls format
+71
+72         [Data Dictionary] https://www.cde.ca.gov/ds/sd/sd/fsdropouts.asp
+73
+74         [Unique ID Schema] The CDS_CODE, ETHNIC, and GENDER columns comprise a composite
+75          key that uniquely identifies groups by school, ethnic background, and gender.
+76
+77         --
+78
+79         [Dataset 4 Name] dropouts1516
+80
+81         [Dataset Description] Dropouts by Race & Gender, 2015-2016
+82
+83         [Experimental Unit Description] Data for dropouts from junior high and high
+84         schools in California in AY2015-2016 by race, gender, and school
+85
+86         [Number of Observations] 59,316
+87
+88         [Number of Features] 20
+89
+90         [Data Source] http://dq.cde.ca.gov/dataquest/dlfile/dlfile.aspx?cLevel=School&cYear=2015-16&cCat=Dropouts&cPage=filesdropouts,
+91         downloaded and then converted to xls format
+92
+93         [Data Dictionary] https://www.cde.ca.gov/ds/sd/sd/fsdropouts.asp
+94
+95         [Unique ID Schema] The CDS_CODE, ETHNIC, and GENDER columns comprise a composite
+96         key that uniquely identifies groups by school, ethnic background, and gender.
+97         ;
+98
+99         * environmental setup: the four raw data sets, a few schools each, are inline below;
+100        * (the original script loads the full xls files over the wire with PROC HTTP / PROC IMPORT);
+101
+102        data grad1415_raw;
+103            infile datalines dlm='|' dsd truncover;
+104            length CDS_CODE 8 COUNTY $ 16 DISTRICT $ 60 SCHOOL $ 60;
+105            input CDS_CODE COUNTY $ DISTRICT $ SCHOOL $ HISPANIC AM_IND ASIAN PAC_ISLD
+106                FILIPINO AFRICAN_AM WHITE TWO_MORE_RACES NOT_REPORTED TOTAL YEAR;
+107            datalines;
+113        ;
+114        run;
+
+NOTE: The data set WORK.GRAD1415_RAW has 5 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115
+116        data dropouts1415_raw;
+117            infile datalines dlm='|' dsd truncover;
+118            length CDS_CODE 8 GENDER $ 1;
+119            input CDS_CODE ETHNIC GENDER $ E7 E8 E9 E10 E11 E12 EUS ETOT
+120                D7 D8 D9 D10 D11 D12 DUS DTOT YEAR;
+121            datalines;
+156        ;
+157        run;
+
+NOTE: The data set WORK.DROPOUTS1415_RAW has 34 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+158
+159        data grad1516_raw;
+160            infile datalines dlm='|' dsd truncover;
+161            length CDS_CODE 8 COUNTY $ 16 DISTRICT $ 60 SCHOOL $ 60;
+162            input CDS_CODE COUNTY $ DISTRICT $ SCHOOL $ HISPANIC AM_IND ASIAN PAC_ISLD
+163                FILIPINO AFRICAN_AM WHITE TWO_MORE_RACES NOT_REPORTED TOTAL YEAR;
+164            datalines;
+170        ;
+171        run;
+
+NOTE: The data set WORK.GRAD1516_RAW has 5 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+172
+173        data dropouts1516_raw;
+174            infile datalines dlm='|' dsd truncover;
+175            length CDS_CODE 8 GENDER $ 1;
+176            input CDS_CODE ETHNIC GENDER $ E7 E8 E9 E10 E11 E12 EUS ETOT
+177                D7 D8 D9 D10 D11 D12 DUS DTOT YEAR;
+178            datalines;
+207        ;
+208        run;
+
+NOTE: The data set WORK.DROPOUTS1516_RAW has 28 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+209
+210        * sort and check raw data sets for duplicates with respect to primary keys,
+211          data contains no blank rows so no steps to remove blanks is needed;
+212        proc sort
+213                nodupkey
+214                data=grad1415_raw
+215                out=grad1415_raw_sorted(where=(not(missing(CDS_CODE))))
+216            ;
+217            by
+218                CDS_CODE
+219            ;
+220        run;
+NOTE: There were 5 observations read from the data set WORK.GRAD1415_RAW.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.GRAD1415_RAW_SORTED has 5 observations and 15 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+221        proc sort
+222                nodupkey
+223                data=grad1516_raw
+224                out=grad1516_raw_sorted(where=(not(missing(CDS_CODE))))
+225            ;
+226            by
+227                CDS_CODE
+228            ;
+229        run;
+NOTE: There were 5 observations read from the data set WORK.GRAD1516_RAW.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.GRAD1516_RAW_SORTED has 5 observations and 15 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+230        proc sort
+231                nodupkey
+232                data=dropouts1415_raw
+233                out=dropouts1415_raw_sorted(where=(not(missing(CDS_CODE))))
+234            ;
+235            by
+236                CDS_CODE
+237                ETHNIC
+238                descending GENDER
+239            ;
+240        run;
+NOTE: There were 34 observations read from the data set WORK.DROPOUTS1415_RAW.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.DROPOUTS1415_RAW_SORTED has 34 observations and 20 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+241        proc sort
+242                nodupkey
+243                data=dropouts1516_raw
+244                out=dropouts1516_raw_sorted(where=(not(missing(CDS_CODE))))
+245            ;
+246            by
+247                CDS_CODE
+248                ETHNIC
+249                descending GENDER
+250            ;
+251        run;
+NOTE: There were 28 observations read from the data set WORK.DROPOUTS1516_RAW.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.DROPOUTS1516_RAW_SORTED has 28 observations and 20 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+252
+253        *
+254        Use PROC MEANS to generate a data set containing the total number of graduates
+255        from each county in AY2014-2015 (TOTAL_sum), as well as the total number of
+256        schools in each county (_FREQ_)
+257        ;
+258        proc means
+259                noprint
+260                sum
+261                data = grad1415_raw_sorted
+262                nonobs
+263            ;
+264            var TOTAL
+265            ;
+266            by COUNTY
+267            ;
+268            output
+269                out=grad1415_means
+270                sum(TOTAL) = TOTAL_sum
+271            ;
+272        run;
+NOTE: The data set WORK.GRAD1415_MEANS has 5 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+273
+274        * Sort the data set created in the previous step by county;
+275        proc sort data=grad1415_means out=grad1415_means_sorted;
+276            by COUNTY;
+277        run;
+NOTE: There were 5 observations read from the data set WORK.GRAD1415_MEANS.
+NOTE: The data set WORK.GRAD1415_MEANS_SORTED has 5 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+278
+279        *
+280        Merge the data set containing graduations by school and total graduations by
+281        county in AY2014-2015 so that each row in the new data set contains graduation
+282        statistics for an individual school as well as the total number of graduations
+283        in the county in which that school is located
+284        ;
+285        data grad1415_final;
+286            merge
+287                grad1415_raw_sorted
+288                grad1415_means_sorted
+289            ;
+290            by COUNTY;
+291        run;
+
+NOTE: There were 5 observations read from the data set WORK.GRAD1415_RAW_SORTED.
+NOTE: There were 5 observations read from the data set WORK.GRAD1415_MEANS_SORTED.
+NOTE: The data set WORK.GRAD1415_FINAL has 5 observations and 18 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+292
+293        *
+294        Use PROC MEANS to generate a data set containing the total number of graduates
+295        from each county in AY2015-2016 (TOTAL_sum), as well as the total number of
+296        schools in each county (_FREQ_)
+297        ;
+298        proc means
+299                noprint
+300                sum
+301                data = grad1516_raw_sorted
+302                nonobs
+303            ;
+304            var TOTAL
+305            ;
+306            by COUNTY
+307            ;
+308            output
+309                out=grad1516_means
+310                sum(TOTAL) = TOTAL_sum
+311            ;
+312        run;
+NOTE: The data set WORK.GRAD1516_MEANS has 5 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+313
+314        * Sort the data set created in the previous step by county;
+315        proc sort data=grad1516_means out=grad1516_means_sorted;
+316            by COUNTY;
+317        run;
+NOTE: There were 5 observations read from the data set WORK.GRAD1516_MEANS.
+NOTE: The data set WORK.GRAD1516_MEANS_SORTED has 5 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+318
+319        *
+320        Merge the data set containing graduations by school and total graduations by
+321        county in AY2015-2016 so that each row in the new data set contains graduation
+322        statistics for an individual school as well as the total number of graduations
+323        in the county in which that school is located
+324        ;
+325        data grad1516_final;
+326            merge
+327                grad1516_raw_sorted
+328                grad1516_means_sorted
+329            ;
+330            by COUNTY;
+331        run;
+
+NOTE: There were 5 observations read from the data set WORK.GRAD1516_RAW_SORTED.
+NOTE: There were 5 observations read from the data set WORK.GRAD1516_MEANS_SORTED.
+NOTE: The data set WORK.GRAD1516_FINAL has 5 observations and 18 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+332
+333        *
+334        Vertically join the two final data sets containing graduation records for use
+335        in analysis steps
+336        ;
+337        data grad_all;
+338            set
+339                grad1415_final
+340                grad1516_final
+341            ;
+342        run;
+
+NOTE: There were 5 observations read from the data set WORK.GRAD1415_FINAL.
+NOTE: There were 5 observations read from the data set WORK.GRAD1516_FINAL.
+NOTE: The data set WORK.GRAD_ALL has 10 observations and 18 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+343
+344        *
+345        Combine data sets for dropout and graduation data for AY2014-2015 horizontally
+346        ;
+347        data all1415;
+348            merge
+349                dropouts1415_raw_sorted
+350                grad1415_final;
+351            by CDS_CODE;
+352        run;
+
+NOTE: There were 34 observations read from the data set WORK.DROPOUTS1415_RAW_SORTED.
+NOTE: There were 5 observations read from the data set WORK.GRAD1415_FINAL.
+NOTE: The data set WORK.ALL1415 has 34 observations and 36 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+353
+354        *
+355        Combine data sets for dropout and graduation data for AY2015-2016 horizontally
+356        ;
+357        data all1516;
+358            merge
+359                dropouts1516_raw_sorted
+360                grad1516_final;
+361            by CDS_CODE;
+362        run;
+
+NOTE: There were 28 observations read from the data set WORK.DROPOUTS1516_RAW_SORTED.
+NOTE: There were 5 observations read from the data set WORK.GRAD1516_FINAL.
+NOTE: The data set WORK.ALL1516 has 28 observations and 36 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+363
+364        *
+365        Finally, combine all merged data into a single data set containing dropout and
+366        graduation data for both years
+367        ;
+368        data grad_drop_merged;
+369            set all1415 all1516;
+370        run;
+
+NOTE: There were 34 observations read from the data set WORK.ALL1415.
+NOTE: There were 28 observations read from the data set WORK.ALL1516.
+NOTE: The data set WORK.GRAD_DROP_MERGED has 62 observations and 36 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+371
+372        *
+373        Sort the resulting combined data set by year, CDS code, ethnic code, and gender,
+374        excluding any records in which the CDS code is missing
+375        ;
+376        proc sort
+377                nodupkey
+378                data=grad_drop_merged
+379                out=grad_drop_merged_sorted(where=(not(missing(CDS_CODE))))
+380            ;
+381            by
+382                YEAR
+383                CDS_CODE
+384                ETHNIC
+385                descending GENDER
+386            ;
+387        run;
+NOTE: There were 62 observations read from the data set WORK.GRAD_DROP_MERGED.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.GRAD_DROP_MERGED_SORTED has 62 observations and 36 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+388
+389
+390        * Begin data steps for JB analysis file;
+391
+392        *
+393        The first research question asks that we find the counties in California with
+394        the greatest increase in dropout rate from one year to the next. The second and
+395        third questions then explore additional details about the enrollment and dropout
+396        statistics of the five counties with the greatest increase in dropout rate.
+397
+398        The final data set for the first research question (JB1_final) contains a record
+399        for each county in California, as well as the total number of students enrolled
+400        in each county in academic years 2014-2015 and 2015-2016, and the ratio of
+401        dropouts to enrollments in each county in each year. The change in dropout ratio
+402        is calculated for each county by subtracting the 2014-2015 dropout rate from the
+403        2015-2016 dropout rate. The data set is sorted based upon the change in dropout
+404        rate.
+405        ;
+406
+407        *
+408        JB1_step1
+409
+410        To find the counties with the greatest increase in dropout rate, we first need
+411        to find the total numbers of enrollments and dropouts for each county in each
+412        year.
+413
+414        Using the combined data set, generate a new data set in with the number of
+415        enrollments (ETOT) and dropouts (DTOT) for each ethnic group and gender at each
+416        school is summed up into new variables for enrollments (ETOT_sum) and dropouts
+417        (DTOT_sum) for each county, sorted by year and by county.
+418        ;
+419        proc means
+420                noprint
+421                sum
+422                data=grad_drop_merged_sorted
+423                nonobs
+424            ;
+425            var
+426                ETOT
+427                DTOT
+428            ;
+429            class
+430                YEAR
+431                COUNTY
+432            ;
+433            output
+434                out=JB1_step1
+435                sum(ETOT DTOT) = ETOT_sum DTOT_sum
+436            ;
+437        ;
+438        run;
+NOTE: The data set WORK.JB1_STEP1 has 18 observations and 6 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+439
+440        *
+441        JB1_step2
+442
+443        The next step is to start calculating the dropout ratios for each year. We do
+444        not need all of the fields created in the previous step, so we need to create a
+445        new data set that contains the fields that we want to keep, and also calculate
+446        the dropout ratios for each year for eventual calculation of the change in
+447        dropout ratio from year to year. This step is to complete this for AY2014-2015.
+448
+449        From the data set generated in the previous PROC MEANS step, generate a new
+450        data set that includes only the year, county, enrollment total, dropout total,
+451        and calculated dropout ratio (dropout_ratio_1415) for each county, excluding
+452        any counties in which enrollment is very low (less than 50 students total), and
+453        only choosing data for AY2014-2015.
+454        ;
+455        data JB1_step2;
+456            retain
+457                YEAR
+458                COUNTY
+459                ETOT_sum_1415
+460                DTOT_sum_1415
+461                dropout_ratio_1415
+462            ;
+463            keep
+464                YEAR
+465                COUNTY
+466                ETOT_sum_1415
+467                DTOT_sum_1415
+468                dropout_ratio_1415
+469            ;
+470            set JB1_step1(rename=(ETOT_sum=ETOT_sum_1415 DTOT_sum=DTOT_sum_1415));
+471                dropout_ratio_1415 = DTOT_sum_1415/ETOT_sum_1415
+472            ;
+473            if
+474                _TYPE_ ne 3
+475            then
+476                delete
+477            ;
+478            if
+479                YEAR ne 1415
+480            then
+481                delete
+482            ;
+483            if
+484                ETOT_sum_1415 < 50
+485            then
+486                delete
+487            ;
+488        run;
+
+NOTE: There were 18 observations read from the data set WORK.JB1_STEP1.
+NOTE: The data set WORK.JB1_STEP2 has 3 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+489
+490        *
+491        JB1_step3
+492
+493        As with the previous step, we need to calculate the dropout ratio, this time for
+494        AY2015-2016. This happens in two separate steps so that we can easily merge the
+495        two data sets horizontally when calculating the change in dropout ratio year
+496        over year.
+497
+498        From the data set generated in the previous PROC MEANS step, generate a new
+499        data set that includes only the year, county, enrollment total, dropout total,
+500        and calculated dropout ratio (dropout_ratio_1516) for each county, excluding
+501        any counties in which enrollment is very low (less than 50 students total), and
+502        only choosing data for AY2015-2016.
+503        ;
+504        data JB1_step3;
+505            retain
+506                YEAR
+507                COUNTY
+508                ETOT_sum_1516
+509                DTOT_sum_1516
+510                dropout_ratio_1516
+511            ;
+512            keep
+513                YEAR
+514                COUNTY
+515                ETOT_sum_1516
+516                DTOT_sum_1516
+517                dropout_ratio_1516
+518            ;
+519            set JB1_step1(rename=(ETOT_sum=ETOT_sum_1516 DTOT_sum=DTOT_sum_1516));
+520                dropout_ratio_1516 = DTOT_sum_1516/ETOT_sum_1516
+521            ;
+522            if
+523                _TYPE_ ne 3
+524            then
+525                delete
+526            ;
+527            if
+528                YEAR ne 1516
+529            then
+530                delete
+531            ;
+532            if
+533                ETOT_sum_1516 < 50
+534            then
+535                delete
+536            ;
+537        run;
+
+NOTE: There were 18 observations read from the data set WORK.JB1_STEP1.
+NOTE: The data set WORK.JB1_STEP3 has 2 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+538
+539        *
+540        JB1_step4
+541
+542        With the dropout ratios for each year calculated, we can now calculate the
+543        change in dropout ratio from AY2014-2015 to AY2015-2016 so that we can
+544        eventually find the counties with the highest increase in dropout ratio.
+545
+546        Merge the data sets created in the previous two steps to create a new data set
+547        that includes all the data from the previous steps as well as a new calculated
+548        value, change_in_dropout_ratio, which is the dropout ratio from AY2015-2016
+549        (dropout_ratio_1516) minus the dropout ratio from AY2014-2015
+550        (dropout_ratio_1415).
+551        ;
+552        data JB1_step4;
+553            retain
+554                COUNTY
+555                ETOT_sum_1415
+556                dropout_ratio_1415
+557                ETOT_sum_1516
+558                dropout_ratio_1516
+559                change_in_dropout_ratio
+560            ;
+561            keep
+562                COUNTY
+563                ETOT_sum_1415
+564                dropout_ratio_1415
+565                ETOT_sum_1516
+566                dropout_ratio_1516
+567                change_in_dropout_ratio
+568            ;
+569            merge
+570                JB1_step2
+571                JB1_step3
+572            ;
+573            by
+574                COUNTY
+575            ;
+576            change_in_dropout_ratio = dropout_ratio_1516 - dropout_ratio_1415
+577            ;
+578        run;
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      1 at 576:50
+
+NOTE: There were 3 observations read from the data set WORK.JB1_STEP2.
+NOTE: There were 2 observations read from the data set WORK.JB1_STEP3.
+NOTE: The data set WORK.JB1_STEP4 has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+579
+580        *
+581        JB1_final
+582
+583        To find the counties with the highest increase in dropout ratio, we need to sort
+584        the data created in previous steps by the change in dropout ratio. Because we
+585        want to get the counties with the highest increase, we need to sort the data in
+586        descending order.
+587
+588        Sort the data set generated in the previous step by descending change in dropout
+589        ratio (change_in_dropout_ratio).
+590        ;
+591        proc sort
+592                data=JB1_step4
+593                out=JB1_final
+594            ;
+595            by
+596                descending change_in_dropout_ratio
+597            ;
+598        run;
+NOTE: There were 3 observations read from the data set WORK.JB1_STEP4.
+NOTE: The data set WORK.JB1_FINAL has 3 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+599
+600
+601        *
+602        The second research question seeks to compare the ratios of ethnic groups of
+603        students who graduated and who dropped out in AY2015-2016 in the five counties
+604        identified in the previous research question. The reasoning is, if there is no
+605        achievement gap between various ethnic groups within a county, we would expect
+606        the proportions of ethnic groups among students who graduated to roughly match
+607        the proportions among students who dropped out. If the proportions for a given
+608        ethnic group are much greater for students who dropped out compared to students
+609        who graduated, then we may be seeing evidence of the achievement gap for
+610        students within that ethnic group.
+611
+612        To view the data about proportions of ethnic groups among graduations and
+613        dropouts, we need to create a data set that contains a unique record for each
+614        county and each ethnic group within that county, as well as variables that
+615        indicate within each county, what percentage of the graduate population belongs
+616        to each ethnic group, and what percentage of the students who dropped out
+617        belongs to each ethnic group.
+618        ;
+619
+620        *
+621        JB2_step01
+622
+623        We need to calculate what percentage each ethnic group represents among the
+624        graduating classes in each county for AY2015-2016. To start this process, we
+625        need to isolate the records for the year and counties that interest us.
+626
+627        Use PROC SQL to generate a new data set containing only the graduation data for
+628        AY2015-2016 for schools in counties with the highest change in dropout ratio.
+629        ;
+630        proc sql;
+631            create table JB2_step01 as
+632            select *
+633            from grad_all
+634            where COUNTY
+635            in ('Inyo', 'Stanislaus', 'San Francisco', 'Lassen' ,'Tehama')
+636            and
+637            year=1516
+638            ;
+NOTE: Table WORK.JB2_STEP01 created, with 5 rows and 18 columns.
+639        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+640
+641        *
+642        JB2_step02
+643
+644        The records from the previous step include a separate line for each school.
+645        Because we are interested in the data from each county, we need to calculate
+646        the sums of graduates from each ethnic group for all schools within each county.
+647        We will eventually compare this data to similar data from the data sets
+648        pertaining to the number of dropouts, which is encoded differently from this
+649        data set. Because of this, the output data set creates new variables marked as
+650        "Code#" that corresponds to the ethnic codes in the data dictionary as they are
+651        used in the dropout data sets.
+652
+653        Use PROC MEANS with the data set generated in the previous step to sum up the
+654        graduation numbers at each school by ethnicity and overall for each county,
+655        generating new columns named "Code#" corresponding to the ethnicity code as
+656        denoted in the data dictionary, and also as included in the data sets that
+657        pertain to student dropout rates.
+658        ;
+659        proc means
+660                noprint
+661                sum
+662                data=JB2_step01
+663                nonobs
+664            ;
+665            var
+666                NOT_REPORTED    /* Code 0 */
+667                AM_IND          /* Code 1 */
+668                ASIAN           /* Code 2 */
+669                PAC_ISLD        /* Code 3 */
+670                FILIPINO        /* Code 4 */
+671                HISPANIC        /* Code 5 */
+672                AFRICAN_AM      /* Code 6 */
+673                WHITE           /* Code 7 */
+674                TWO_MORE_RACES  /* Code 9 */
+675                TOTAL
+676            ;
+677            class
+678                COUNTY
+679            ;
+680            output
+681                out=JB2_step02
+682                sum(
+683                    NOT_REPORTED    /* Code 0 */
+684                    AM_IND          /* Code 1 */
+685                    ASIAN           /* Code 2 */
+686                    PAC_ISLD        /* Code 3 */
+687                    FILIPINO        /* Code 4 */
+688                    HISPANIC        /* Code 5 */
+689                    AFRICAN_AM      /* Code 6 */
+690                    WHITE           /* Code 7 */
+691                    TWO_MORE_RACES  /* Code 9 */
+692                    TOTAL
+693                ) = Code0 Code1 Code2 Code3 Code4 Code5 Code6 Code7 Code9 TOT_sum
+694            ;
+695        run;
+NOTE: The data set WORK.JB2_STEP02 has 6 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+696
+697        *
+698        JB2_step03
+699
+700        The previous PROC MEANS step created an aggregate record that includes the sum
+701        of variables for all counties. We only need the sums from each county
+702        individually, so we use PROC SQL to create a new data set that excludes the
+703        records that are not needed.
+704
+705        Use PROC SQL and the _TYPE_=1 condition to extract the lines from the previously
+706        created data set that include data specific to each county.
+707        ;
+708        proc sql;
+709            create table JB2_step03 as
+710            select * from JB2_step02
+711            where _TYPE_=1
+712            ;
+NOTE: Table WORK.JB2_STEP03 created, with 5 rows and 13 columns.
+713        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+714
+715        *
+716        JB2_step04
+717
+718        Once again we need to prepare the graduation data to eventually merge with the
+719        dropout data, so we transpose the previous data set so that each record contains
+720        the county, ethnic group code, and number of graduates who belong to that group
+721        within that county.
+722
+723        The resulting data set contains graduation data with columns for county and
+724        ethnic code, along with the count of graduations for each of those combinations
+725        stored in "COL1".
+726        ;
+727        proc transpose data=JB2_step03 out=JB2_step04;
+728            by County;
+729        run;
+NOTE: The data set WORK.JB2_STEP04 has 60 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+730
+731        *
+732        JB2_step05
+733
+734        Having transposed the graduation data in the previous step, we now need to
+735        remove additional variables that are unnecessary.
+736
+737        Use PROC SQL to generate a new data set from the previous data set that excludes
+738        rows that do not include an ethnic code.
+739        ;
+740        proc sql;
+741            create table JB2_step05 as
+742            select * from JB2_step04
+743            where _NAME_ not in ('YEAR', '_TYPE_', '_FREQ_', 'TOT_sum')
+744            ;
+NOTE: Table WORK.JB2_STEP05 created, with 45 rows and 3 columns.
+745        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+746
+747        *
+748        JB2_step06
+749
+750        The final data set that we are trying to create contains a variable that
+751        indicates what percentage of the graduating class of AY2015-2016 is comprised of
+752        each ethnic group, so that we can compare that percentage to the percentage of
+753        students who dropped out who belong to each ethnic group.
+754
+755        Use PROC FREQ to generate a new data set from the previous data set that adds
+756        a column (PERCENT). For each county, the total number of graduations in
+757        AY2015-2016 is calculated, and then the number of graduates of each ethnicity
+758        within that county is divided by the total graduations in the county to generate
+759        a percentage. The result in PERCENT is 100 times the number of graduates in a
+760        county of a specific ethnicity (Code# in column _NAME_) divided by the total
+761        number of graduates in that county. For example, in row 6 of the resulting data
+762        set, COUNTY is "Inyo", _NAME_ is "Code5", and PERCENT is approximately 72.98.
+763        According to the data dictionary, ethnic code 5 corresponds to Hispanic. This
+764        means that in Inyo County, 72.98% of the graduates in 2016 were Hispanic.
+765        ;
+766        proc freq data=JB2_step05 noprint;
+767            tables _NAME_ / out=JB2_step06;
+768            weight COL1;
+769            by COUNTY ;
+770        run;
+NOTE: The data set WORK.JB2_STEP06 has 14 observations and 4 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+771
+772        *
+773        JB2_step07
+774
+775        Once again, we need to remove any variables that will not be used in the final
+776        data set. Also, because we plan to merge the graduation data with the dropout
+777        data, we need to create a new column that includes the single digit code for
+778        each ethnic group.
+779
+780        Create a final data set for graduation data that drops the _NAME_ and COUNT
+781        columns, while creating a new column for a numerical representation of ethnic
+782        code (ETHNIC) that is created by using the substr() function to extract the
+783        number from each "Code#" entry in the _NAME_ field. This step also renames
+784        PERCENT to Grad_percent to be more descriptive for when we later merge it with
+785        the data set that refers to the percentages of students who drop out.
+786        ;
+787        data JB2_step07(drop=_NAME_ COUNT);
+788            set JB2_step06(rename=(Percent=Grad_percent));
+789            length ETHNIC 8;
+790            ETHNIC = substr(_NAME_,5,1);
+791        run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      790:14
+
+NOTE: There were 14 observations read from the data set WORK.JB2_STEP06.
+NOTE: The data set WORK.JB2_STEP07 has 14 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+792
+793        *
+794        JB2_step08
+795
+796        The graduation data has been prepared, so the next step is to perform many of
+797        the same steps on the dropout data for the counties in question.
+798
+799        Use PROC SQL to start to prepare a data set containing data about the number
+800        of students who dropped out in AY2015-2016 in the counties in question.
+801        ;
+802        proc sql;
+803            create table JB2_step08 as
+804            select
+805                CDS_CODE,
+806                ETHNIC,
+807                GENDER,
+808                DTOT,
+809                YEAR,
+810                COUNTY
+811            from grad_drop_merged_sorted
+812            where COUNTY
+813            in ('Inyo', 'Stanislaus', 'San Francisco', 'Lassen' ,'Tehama')
+814            and YEAR = 1516
+815            ;
+NOTE: Table WORK.JB2_STEP08 created, with 28 rows and 6 columns.
+816        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.02 seconds
+      
+
+817
+818        *
+819        JB2_step09
+820
+821        In order to work with the data set created in the previous step, it must first
+822        be sorted.
+823
+824        Sort the data set generated in the previous step by county and ethnic code,
+825        similar to the structure of the final graduation data set.
+826        ;
+827        proc sort
+828                data=JB2_step08
+829                out=JB2_step09
+830            ;
+831            by
+832                COUNTY
+833                ETHNIC
+834            ;
+835        run;
+NOTE: There were 28 observations read from the data set WORK.JB2_STEP08.
+NOTE: The data set WORK.JB2_STEP09 has 28 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+836
+837        *
+838        JB2_step10
+839
+840        As with the graduation data, we need to calculate the total number of dropouts
+841        for each county and ethnic group within that county so that we can eventually
+842        determine the percentage of the population of dropouts represented by each
+843        ethnic group.
+844
+845        Use PROC MEANS to calculate the total number of dropouts per county in
+846        AY2015-2016 (DTOT_by_county).
+847        ;
+848        proc means
+849                noprint
+850                sum
+851                data=JB2_step09
+852                nonobs
+853            ;
+854            var
+855                DTOT
+856            ;
+857            class
+858                COUNTY
+859                ETHNIC
+860            ;
+861            output
+862                out=JB2_step10
+863                sum(DTOT) = DTOT_by_county
+864            ;
+865        ;
+866        run;
+NOTE: The data set WORK.JB2_STEP10 has 32 observations and 5 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+867
+868        *
+869        JB2_step11
+870
+871        The previous PROC MEANS step created more combinations of sums than we need, so
+872        we need to exclude any records that do not include sums by county by ethnic
+873        group. We do not need every variable generated in the previous step either, so
+874        we can choose only the variables that are needed.
+875
+876        Use PROC SQL to generate a new data set from the previous data set that includes
+877        only the county, ethnic code, and total number of dropouts per county.
+878        ;
+879        proc sql;
+880            create table JB2_step11 as
+881            select County, Ethnic, DTOT_by_county
+882            from JB2_step10
+883            where _TYPE_ = 3
+884            ;
+NOTE: Table WORK.JB2_STEP11 created, with 18 rows and 3 columns.
+885        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+886
+887        *
+888        JB2_step12
+889
+890        As with the graduation data set, we need to calculate what percentage of the
+891        population of students who dropped out within each county is associated with
+892        each ethnic group within that county.
+893
+894        Use PROC FREQ to generate a new data set that includes a column PERCENT that
+895        represents the percentage of the total number of students who drop out in each
+896        county who belong to the ethnic group represented by the associated ethnic code.
+897        For example, in row 6 of the resulting data set, COUNTY is "Inyo", ETHNIC is 5,
+898        and PERCENT is approximately 72.98. According to the data dictionary, ethnic
+899        code 5 corresponds to Hispanic. This means that in Inyo County, 72.98% of the
+900        students who dropped out in AY2015-2016 were Hispanic.
+901        ;
+902        proc freq data=JB2_step11 noprint;
+903           tables ETHNIC / out=JB2_step12;
+904           weight DTOT_by_county;
+905           by COUNTY ;
+906        run;
+NOTE: The data set WORK.JB2_STEP12 has 5 observations and 4 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+907
+908        *
+909        JB2_step13
+910
+911        We need to remove any extraneous variables and rename other variables so that
+912        they are unique when we merge this data set with the graduation data.
+913
+914        Create a new data set from the previous data set that eliminates the COUNT
+915        column and renames PERCENT to Drop_percent to be more descriptive.
+916        ;
+917        data JB2_step13(drop=COUNT);
+918            set JB2_step12(rename=(Percent=Drop_percent));
+919        run;
+
+NOTE: There were 5 observations read from the data set WORK.JB2_STEP12.
+NOTE: The data set WORK.JB2_STEP13 has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+920
+921        *
+922        JB2_step14
+923
+924        Now that the graduation data and dropout data are in the same format, they can
+925        be merged together for use in the final graph.
+926
+927        Create a data set that includes the proportions of graduates of each ethnicity
+928        in the graduating class in each county, as well as the proportions of
+929        ethnicities of students who drop out in each county.
+930        ;
+931        data JB2_step14;
+932            merge JB2_step07 JB2_step13;
+933            by COUNTY ETHNIC;
+934        run;
+
+NOTE: There were 14 observations read from the data set WORK.JB2_STEP07.
+NOTE: There were 5 observations read from the data set WORK.JB2_STEP13.
+NOTE: The data set WORK.JB2_STEP14 has 14 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+935
+936        *
+937        JB2_map
+938
+939        The plot created in the analysis file for this question needs to be labeled for
+940        clarity, so we need to specify the attributes used in the final plot, including
+941        the color to be used with each variable and the full name of each ethnicity as
+942        indicated in the data dictionary.
+943
+944        Create an attribute map for use in generating a bar plot that displays a
+945        different color for each ethnicity.
+946        ;
+947        data JB2_map;
+948            retain linecolor "black";
+949            length id $3. value $18. fillcolor $8.;
+950            input id $ value $ fillcolor $;
+951            infile datalines delimiter='|';
+952            datalines;
+962        ;
+963        run;
+
+NOTE: The data set WORK.JB2_MAP has 9 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+964
+965        *
+966        JB2_step15
+967
+968        We want to add a variable containing the full name of each ethnicity for use in
+969        the final plot and map it to the ethnic codes found in the data set created in
+970        previous steps. This will cause the final plot to be easier to read.
+971
+972        Create a new data set containing the single digit ethnic code (ETHNIC) and the
+973        text of the ethnicity it represents (Ethnic_group) for use in the bar plot to
+974        be generated.
+975        ;
+976        data JB2_step15;
+977            informat Ethnic_group $20.;
+978            input ETHNIC Ethnic_group $;
+979            infile datalines delimiter='|';
+980            datalines;
+990            ;
+991        run;
+
+NOTE: The data set WORK.JB2_STEP15 has 9 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+992
+993        *
+994        JB2_final
+995
+996        We need to merge the previously created data set containing graduation and
+997        dropout data with the one created in the previous step so that the new data set
+998        contains the full title of each ethnic group so make the final plot easier to
+999        read.
+1000
+1001       Use PROC SQL to generate the final data set to be used to generate a bar plot.
+1002       ;
+1003       proc sql;
+1004           create table JB2_final as
+1005           select
+1006               County,
+1007               Ethnic_Group,
+1008               Grad_percent,
+1009               Drop_percent
+1010           from JB2_step14 left join JB2_step15
+1011           on JB2_step14.ETHNIC = JB2_step15.ETHNIC
+1012           ;
+NOTE: Table WORK.JB2_FINAL created, with 14 rows and 4 columns.
+1013       quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+1014
+1015
+1016       *
+1017       The third and final research question seeks to identify at which grade level
+1018       we see the greatest number of dropouts in the counties identified in the
+1019       previous questions. The final data set contains the total number of dropouts
+1020       from each grade level in each county. To create the data set, we need to
+1021       separate the records from the counties of interest from the complete data set
+1022       created in the earlier data preparation steps, and then sum up the number of
+1023       dropouts by county and grade level.
+1024       ;
+1025
+1026       *
+1027       JB3_step1
+1028
+1029       The complete data set contains variables for the number of dropouts at each
+1030       grade level (D#) and for unidentifed grade levels (DUS). We only need these
+1031       variables and the County variable for each record.
+1032
+1033       Generate a new data set using the final data set created in the data prep file
+1034       that contains only the county and number of dropouts for each grade level for
+1035       every school in AY2015-2016, keeping only the records from the counties we found
+1036       at the end of the first research question.
+1037       ;
+1038       proc sql;
+1039           create table JB3_step1 as
+1040           select County, D7, D8, D9, D10, D11, D12, DUS
+1041           from grad_drop_merged_sorted
+1042           where County
+1043           in ('Inyo', 'Stanislaus', 'San Francisco', 'Lassen' ,'Tehama')
+1044           and year = 1516
+1045           ;
+NOTE: Table WORK.JB3_STEP1 created, with 28 rows and 8 columns.
+1046       quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+1047
+1048       *
+1049       JB3_step2
+1050
+1051       Again we are trying to calculate the total number of dropouts per grade level
+1052       for each county, so we need to add up the counts and group by County.
+1053
+1054       Use PROC MEANS to find the total number of students who dropped out in each
+1055       grade level by county in AY2015-2016, saving the results in new columns D#_sum
+1056       in which # represents the grade level.
+1057       ;
+1058       proc means
+1059               noprint
+1060               sum
+1061               data=JB3_step1
+1062               nonobs
+1063           ;
+1064           var
+1065               D7
+1066               D8
+1067               D9
+1068               D10
+1069               D11
+1070               D12
+1071               DUS
+1072           ;
+1073           class
+1074               COUNTY
+1075           ;
+1076           output
+1077               out=JB3_step2
+1078               sum(D7 D8 D9 D10 D11 D12 DUS) =
+1079                   D7_sum
+1080                   D8_sum
+1081                   D9_sum
+1082                   D10_sum
+1083                   D11_sum
+1084                   D12_sum
+1085                   DUS_sum
+1086           ;
+1087       ;
+1088       run;
+NOTE: The data set WORK.JB3_STEP2 has 6 observations and 10 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1089
+1090       *
+1091       JB3_step3
+1092
+1093       The previous PROC MEANS step creates more records than we need, including the
+1094       sum of graduations for each level for all counties combined. We need to keep
+1095       only the records with the County names and the total of dropouts for each grade.
+1096
+1097       Use PROC SQL to extract only the county and totals of students who dropped out
+1098       from each grade level (note that DUS_sum, which contained the total number of
+1099       students from a grade other than 7-12 who dropped out, is dropped at this point
+1100       because the count for this variable for each county in question is 0)
+1101       ;
+1102       proc sql;
+1103           create table JB3_step3 as
+1104           select County, D7_sum, D8_sum, D9_sum, D10_sum, D11_sum, D12_sum
+1105           from JB3_step2
+1106           where _TYPE_=1
+1107           ;
+NOTE: Table WORK.JB3_STEP3 created, with 5 rows and 7 columns.
+1108       quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+1109
+1110       *
+1111       JB3_final
+1112
+1113       The only values needed for the final plot refer to the County name, the grade
+1114       level, and the number of dropouts for each grade level in each county.
+1115
+1116       Create a final data set that includes the name of the each county, the grade
+1117       level, and the number of students who dropped out from that grade level in that
+1118       county (Count), for use in the final bar chart.
+1119       ;
+1120       data JB3_final;
+1121           set JB3_step3;
+1122           keep
+1123               County
+1124               Grade
+1125               Count
+1126           ;
+1127           retain
+1128               County
+1129               Grade
+1130               Count
+1131           ;
+1132           Grade=7; Count=D7_sum; output;
+1133           Grade=8; Count=D8_sum; output;
+1134           Grade=9; Count=D9_sum; output;
+1135           Grade=10; Count=D10_sum; output;
+1136           Grade=11; Count=D11_sum; output;
+1137           Grade=12; Count=D12_sum; output;
+1138       run;
+
+NOTE: There were 5 observations read from the data set WORK.JB3_STEP3.
+NOTE: The data set WORK.JB3_FINAL has 30 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+1139
+1140       * End data steps for JB analysis file;
+1141
+1142
+1143
+1144       *******************************************************************************;
+1145       * Research Question Analysis Starting Point;
+1146       *******************************************************************************;
+1147
+1148       title1
+1149       'Research Question: What are the top five counties that experienced the greatest increase in ratio of dropouts to enrollments from 2015 to 2016?'
+1150       ;
+1151
+1152       title2
+1153       'Rationale: We can identify areas where dropouts have increased year over year and examine what can be done to retain students in these areas.'
+1154       ;
+1155
+1156       footnote1
+1157       'Here we see the five counties with the highest increase in dropout rate from the academic years ending in 2015 to 2016.'
+1158       ;
+1159
+1160       footnote2
+1161       'The dropout rate for either year is calculated by dividing the total number of students who dropped out in a county by the total enrollment for that county.'
+1162       ;
+1163
+1164       footnote3
+1165       'The change in dropout rate for each county is the dropout rate for 2015-2016 minus the dropout rate for 2014-2015.'
+1166       ;
+1167
+1168       *
+1169       The first research question asks that we find the counties in California with
+1170       the greatest increase in dropout rate from one year to the next. The second and
+1171       third questions then explore the
+1172
+1173       The final data set for the first research question (JB1_final) contains a record
+1174       for each county in California, as well as the total number of students enrolled
+1175       in each county in academic years 2014-2015 and 2015-2016, and the ratio of
+1176       dropouts to enrollments in each county in each year. The change in dropout ratio
+1177       is calculated for each county by subtracting the 2014-2015 dropout rate from the
+1178       2015-2016 dropout rate. The data set is sorted based upon the change in dropout
+1179       rate.
+1180
+1181       The research question asks that we find the counties in California with the
+1182       greatest increase in dropout rate from one year to the next.
+1183       ;
+1184
+1185       *
+1186       Note: This compares the columns dropout_ratio_1516 and dropout_ratio_1415,
+1187       storing the difference between the two in the column change_in_dropout_ratio,
+1188       sorts by that column in descending order, and displays the top five records.
+1189
+1190       Methodology: Using the merged data set, we extract the sum of enrollments and
+1191       dropouts for each county using PROC MEANS. From there, we separate the output
+1192       into two separate data sets, one for each year, and we calculate the dropout
+1193       rate for each year, excluding any counties where total enrollment is less than
+1194       50 to remove outliers. We then merge the data sets for each year by county, and
+1195       calculate the change in dropout rate from year to year in each county. Finally,
+1196       we sort by the descending change in the dropout rate, and print the descriptive
+1197       data for the five counties with the greatest increase in dropout rate.
+1198
+1199       Limitations: In the original data sets, we merged records about graduation and
+1200       dropout rate based on CDS code. As a result, there is missing data in some
+1201       records in which a CDS code from the dropout records does not appear in the
+1202       graduation records or vice versa.
+1203
+1204       Possible Follow-up Steps: Move the data steps into the data prep file, and do
+1205       additional research to see if county names can be located for unmatched CDS
+1206       codes.
+1207       ;
+1208
+1209       *
+1210       Print the descriptive data for the counties with the highest increase in dropout
+1211       ratio from AY2014-2015 to AY2015-2016
+1212       ;
+1213       proc print
+1214               noobs
+1215               label
+1216                   data = JB1_final(obs=5)
+1217           ;
+1218           var
+1219               COUNTY
+1220               ETOT_sum_1415
+1221               dropout_ratio_1415
+1222               ETOT_sum_1516
+1223               dropout_ratio_1516
+1224               change_in_dropout_ratio
+1225           ;
+1226           label
+1227               COUNTY = 'County'
+1228               ETOT_Sum_1415='2014-2015 Enrollments'
+1229               dropout_ratio_1415='2014-2015 Dropouts per Enrollments'
+1230               ETOT_Sum_1516='2015-2016 Enrollments'
+1231               dropout_ratio_1516='2015-2016 Dropouts per Enrollments'
+1232               change_in_dropout_ratio='Change in Dropouts per Enrollments'
+1233           ;
+1234           format
+1235               ETOT_sum_1415 comma9.
+1236               dropout_ratio_1415 percent9.2
+1237               ETOT_sum_1516 comma9.
+1238               dropout_ratio_1516 percent9.2
+1239               change_in_dropout_ratio percent9.2
+1240           ;
+1241       run;
+
+NOTE: There were 3 observations read from the data set WORK.JB1_FINAL.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1242
+1243       title;
+1244       footnote;
+1245
+1246
+1247       *******************************************************************************;
+1248       * Research Question Analysis Starting Point;
+1249       *******************************************************************************;
+1250
+1251       title1
+1252       'Research Question: Within the counties with a high increase in the ratio of dropouts to enrollments year over year, what are the proportions of the ethnic backgrounds of students who graduated compared to students who dropped out in the 2015-2016 academic year?'
+1253       ;
+1254
+1255       title2
+1256       'Rationale: We may be able to identify evidence of the achievement gap by determining if the ratio of ethnic backgrounds of students who dropped out is significantly different from that of those who graduated.'
+1257       ;
+1258
+1259       footnote1
+1260       'For each county, the top bar shows the ratio of the graduation rate for each ethnic group. The bottom bar shows the dropout rate of each ethnic group in that county.'
+1261       ;
+1262
+1263       footnote2
+1264       'If the segment for a given ethnic group is much larger in the lower bar than in the upper bar, it indicates that within that county, members of that ethnic group drop out in greater proportion than they graduate, which could indicate an achievement gap between members of that group and the rest of the population in that county.'
+NOTE: The quoted string currently being processed has become more than 262 bytes long.  You might have unbalanced quotation marks.
+1265       ;
+1266
+1267       footnote3
+1268       'We can see that in several of these counties, there appears to be a large discrepancy between these ratios, showing evidence of an achievement gap.'
+1269       ;
+1270
+1271       footnote4
+1272       'For example, in San Francisco County, the proportions of Hispanic and African American students who drop out is significantly higher than the proportions of those who graduate.'
+1273       ;
+1274
+1275       footnote5
+1276       'We can also observe a disparity in Tehama county, where the proportion of Hispanic students who drop out is much higher than the proportion of Hispanic students who graduate.'
+1277       ;
+1278
+1279       *
+1280       Note: This compares the columns Grad_Percent, representing the percentages of
+1281       the graduation population in each county that belongs to each ethnic group,
+1282       and Drop_Percent, representing the same for the population of students who
+1283       dropped out.
+1284
+1285       Methodology: Create a new data set from the graduation data set which only
+1286       includes the counties from the previous step and the 2015-2016 academic year.
+1287       Then calculate the total graduation and dropout rates for each ethnicity in
+1288       these counties, and present the data in a reasonable format. In this case, the
+1289       graduation data contains a breakdown of each school's graduates by ethnicity,
+1290       with each ethnicity represented by a separate column. Because of this, when
+1291       extracting the data, we need to transpose the graduation data so that it is
+1292       listed vertically. Then, we need to merge it with data about drops by county
+1293       and create graphs that show the proportions of the graduation rate and dropout
+1294       rate for each ethnicity.
+1295
+1296       Limitations: There is some ambiguity with the differences between the count of
+1297       total graduates in each county, and the number of enrolled 12th grade students
+1298       in each county minus the number of students who dropped out. It is possible that
+1299       this is due to students who should have graduated were unable to do so, in which
+1300       case it would appear that they had enrolled, but not graduated, and not dropped
+1301       out. More investigation on this may be appropriate.
+1302
+1303       Possible Follow-up Steps: Figure out how to label the bars in the bar graph to
+1304       say "Grad" and "Drop" for each bar.
+1305       ;
+1306
+1307       *
+1308       Use ODS GRAPHICS to fix the height of the display area, and then use PROC SGPLOT
+1309       to create two grouped bar charts for each county, in which the top bar shows
+1310       the proportions of ethnicities in the graduating class of 2016 in that county,
+1311       while the bottom bar shows the proportions of ethnicities of the total
+1312       population of students who have dropped out in AY2015-2016 in each county
+1313       ;
+1314       ods graphics on / height=8in;
+NOTE: ODS Graphics is ON (height=8in, format=SVG).
+1315       proc sgplot data=JB2_final dattrmap=JB2_map;
+1316           hbarparm category=County response=Grad_Percent /
+1317               group=Ethnic_group grouporder=data groupdisplay=stack
+1318               discreteoffset=-0.17 barwidth=.3 attrid=eth;
+1319               /* order by counts of 1st bar */
+1320           hbarparm category=County response=Drop_Percent /
+1321               group=Ethnic_group grouporder=data groupdisplay=stack
+1322               discreteoffset=0.17 barwidth=.3 attrid=eth;
+1323               /* order by counts of 2nd bar */
+1324           yaxis discreteorder=data label="County";
+1325           xaxis grid values=(0 to 100 by 10) label="Percentage of Total with Group";
+1326       run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.74 seconds
+      cpu time            0.72 seconds
+      
+
+1327
+1328       title;
+1329       footnote;
+1330
+1331
+1332       *******************************************************************************;
+1333       * Research Question Analysis Starting Point;
+1334       *******************************************************************************;
+1335
+1336       title1
+1337       'Research Question: Within counties with a high increase in the ratio of dropouts, at which grade levels do we see the greatest number of dropouts in 2015-2016?'
+1338       ;
+1339
+1340       title2
+1341       'Rationale: If we can identify the point at which most students drop out, we may be able to put additional resources into student retention shortly before that point.'
+1342       ;
+1343
+1344       footnote1
+1345       'Here we see that in Inyo, Stanislaus, Tehama, and Lassen Counties, most of their students who drop out will do so while they are in 12th grade.'
+1346       ;
+1347
+1348       footnote2
+1349       'Additionally, we can see that Inyo and Stanislaus Counties have a much larger number of students who drop out overall than the rest of the counties shown here.'
+1350       ;
+1351
+1352       footnote3
+1353       'However, in San Francisco County, it appears that a majority of drop outs occur while students are in 11th grade; additional research may be required to determine the cause of this anomaly.'
+1354       ;
+1355
+1356       *
+1357       Note: This compares the sums of columns D7, D8, D9, D10, D11, and D12 from
+1358       dropouts1516 for the counties with the greatest increase in dropout rate as
+1359       determined in the first research question.
+1360
+1361       Methodology: Using the original merged data set, create a subset and sum up
+1362       the dropouts by grade level for each county, and display the total number of
+1363       dropouts per grade level in a horizontal bar chart.
+1364
+1365       Limitations: It might make more sense to display this as a ratio rather than as
+1366       a raw number, and crosstab information using the ethnicity data from the
+1367       previous step may help illuminate trends that are present. Also, the absence of
+1368       total enrollment numbers in each county deprives the chart of some context.
+1369
+1370       Possible Follow-up Steps: Determine the most effective way to communicate the
+1371       results to a non-statistician audience, and add the data and sorting steps to
+1372       the data prep file. Also look into adding total enrollment to the chart for
+1373       additional context.
+1374       ;
+1375
+1376
+1377       *
+1378       Use PROC SGPLOT to create a bar chart using the previous data set in which we
+1379       see the total number of students who dropped out in AY2015-2016 for each county
+1380       and for each grade level
+1381       ;
+1382       proc sgplot data=JB3_final;
+1383           hbarparm category=County response=Count /
+1384               group=Grade groupdisplay=cluster;
+1385           xaxis grid offsetmin=0.1 label='2015-2016 Dropouts by County by Grade';
+1386           x2axis offsetmax=0.95 display=(nolabel) valueattrs=(size=6);
+1387           yaxis label='County';
+1388       run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.36 seconds
+      cpu time            0.36 seconds
+      
+
+1389
+1390       title;
+1391       footnote;
